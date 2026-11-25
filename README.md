@@ -120,16 +120,3 @@ CloudVault: Design and Implementation of a Secure and Scalable Cloud-Based File 
 16. **Conclusion**
     - Summarize the project's purpose and learning outcomes.
 
-### Documentation Requirements
-- Use clean, professional GitHub Markdown.
-- Add appropriate headings, tables, lists, and code blocks.
-- Keep explanations understandable for beginners.
-- Use accurate commands based on the existing project.
-- Do not fabricate implementation details.
-- Use placeholders wherever information is missing, especially the supervisor's name.
-- Do not expose credentials or sensitive information.
-- Inspect the actual project files before writing the README.
-- Create or update the `README.md` file in the root directory of the project.
-- Do not modify the application's source code.
-
-Finally, review the completed README.md to ensure that all required sections are present and that the setup and execution instructions match the actual project.

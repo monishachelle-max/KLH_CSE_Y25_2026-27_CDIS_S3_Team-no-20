@@ -1,4 +1,3 @@
-Act as a professional technical documentation engineer. Analyze my existing project files and create a complete, professional, beginner-friendly `README.md` file for my CDIS project.
 
 **Project Title:**
 CloudVault: Design and Implementation of a Secure and Scalable Cloud-Based File Storage and Backup System Using AWS
@@ -11,7 +10,7 @@ CloudVault: Design and Implementation of a Secure and Scalable Cloud-Based File 
 
 **Supervisor Name:** Dr.S.Vinay Kumar
 
-### README.md must contain the following sections:
+
 
 1. **Project Title**
    - Display the complete project title.

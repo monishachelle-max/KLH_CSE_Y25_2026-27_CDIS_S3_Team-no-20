@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+AWS-keys/
+*.pem
+*.csv
+.env
+*.docx
+*.zip
+~$*
+*.tmp

@@ -23,7 +23,7 @@
 
 CloudVault is a web-based file storage system built with Python Flask and Amazon Web Services. Users upload files through a browser dashboard, and the Flask backend stores them in a private Amazon S3 bucket using Boto3. The dashboard lists the stored files and lets users download and delete them.
 
-Versioning is enabled on the bucket, so S3 keeps every version of a file. Uploading a file with the same name creates a new version, and deleting a file adds a delete marker instead of erasing the data. CloudVault reads this version history, so users can restore a deleted file or an earlier version from the dashboard. Access to S3 is controlled with a least-privilege IAM policy, and the application is being deployed on an Amazon EC2 instance inside a VPC.
+Versioning is enabled on the bucket, so S3 keeps every version of a file. Uploading a file with the same name creates a new version, and deleting a file adds a delete marker instead of erasing the data. CloudVault reads this version history, so users can restore a deleted file or an earlier version from the dashboard. Access to S3 is controlled with a least-privilege IAM policy. An Amazon EC2 server was also launched in a VPC to host the application.
 
 ## 4. Problem Statement
 
@@ -44,52 +44,46 @@ Traditional local storage (a single computer, pen drive or external disk) has se
 
 ## 6. Technologies and AWS Services
 
-| Technology | Role in CloudVault | Status |
-|---|---|---|
-| HTML, CSS, JavaScript | Frontend dashboard (`index.html`, `style.css`, `script.js`) | Used |
-| Python Flask | Backend web application and REST API (`app.py`) | Used |
-| Boto3 | AWS SDK for Python; the backend uses it to call S3 | Used |
-| Amazon S3 | Stores the files in a private, versioned bucket | Used |
-| AWS IAM | Policy `CloudVaultS3Access`, IAM user for local access, IAM role for EC2 | Used |
-| Amazon VPC | Default VPC, public subnet, internet gateway and security group for EC2 | Used |
-| Amazon EC2 | Hosts the application (Ubuntu server `CloudVault-Server`) | In progress |
-| Nginx | Reverse proxy on port 80 in front of Gunicorn | In progress |
-| Gunicorn | Production WSGI server for Flask on EC2 | In progress |
-| Terraform | Infrastructure as Code | Planned |
-| Amazon CloudWatch | Monitoring and alarms | Planned |
-| AWS CloudTrail | Logging of AWS API activity | Planned |
+| Technology | Role in CloudVault |
+|---|---|
+| HTML, CSS, JavaScript | Frontend dashboard (`index.html`, `style.css`, `script.js`) |
+| Python Flask | Backend web application and REST API (`app.py`) |
+| Boto3 | AWS SDK for Python; the backend uses it to call S3 |
+| Amazon S3 | Stores the files in a private, versioned bucket |
+| AWS IAM | Policy `CloudVaultS3Access` and CLI profile `cloudvault` for access to S3 |
+| Amazon VPC | Default VPC, public subnet, internet gateway and security group for EC2 |
+| Amazon EC2 | Ubuntu server `CloudVault-Server` launched to host the application |
+| Git and GitHub | Version control; application code pushed to GitHub without credentials |
 
 ## 7. System Architecture
 
-The user works in the browser. The frontend sends requests to the Flask backend, which uses Boto3 to read and write objects in Amazon S3. On EC2, Nginx receives requests on port 80 and forwards them to Gunicorn, which runs the Flask app. AWS IAM controls what the backend is allowed to do in S3.
+The user works in the browser. The frontend sends requests to the Flask backend, which uses Boto3 to read and write objects in Amazon S3. AWS IAM controls what the backend is allowed to do in S3. The EC2 server CloudVault-Server runs in the default VPC, in a public subnet protected by the security group CloudVault-SG.
 
 ```mermaid
 flowchart LR
-    U[User browser] -->|HTTP| N[Nginx :80]
-    subgraph EC2["EC2 CloudVault-Server (default VPC, public subnet, CloudVault-SG)"]
-        N --> G[Gunicorn :8000]
-        G --> F[Flask app.py]
-    end
-    F -->|Boto3| S3[(Amazon S3<br/>versioned bucket<br/>prefix cloudvault/)]
+    U[User browser] -->|HTTP 127.0.0.1:5000| F[Flask app.py]
+    F -->|Boto3, profile cloudvault| S3[(Amazon S3<br/>versioned bucket<br/>prefix cloudvault/)]
     IAM[AWS IAM<br/>CloudVaultS3Access] -.permissions.-> F
-    L[Local development<br/>Flask 127.0.0.1:5000] -->|Boto3, profile cloudvault| S3
+    subgraph VPC["Default VPC 172.31.0.0/16"]
+        EC2[EC2 CloudVault-Server<br/>Ubuntu 26.04, public subnet, CloudVault-SG]
+    end
+    IGW[Internet gateway] --- VPC
 ```
 
 ## 8. Project Functionalities
 
-| Functionality | Status | Description |
-|---|---|---|
-| File upload | Implemented | Files chosen in the dashboard are uploaded to S3 under the `cloudvault/` prefix |
-| File storage | Implemented | Objects are stored in a private S3 bucket with Block Public Access on and SSE-S3 encryption |
-| File listing | Implemented | The dashboard lists current files with name, last-modified time and size |
-| File download | Implemented | Files are downloaded through the Flask backend |
-| File deletion | Implemented | Delete removes the file from the current list; S3 adds a delete marker |
-| File versioning | Implemented | Uploading the same name creates a new S3 version; the version history is shown in the app |
-| Backup and recovery | Implemented (version-based) | Deleted files and earlier versions can be restored from the dashboard. Scheduled or cross-Region backups are not implemented |
-| Health check | Implemented | `/api/health` reports S3 status and versioning status |
-| Cloud hosting | In progress | EC2 instance is running; Gunicorn, Nginx and systemd setup is in progress |
-| Access management | Implemented | IAM policy limited to one bucket; IAM user for local use, IAM role for EC2 |
-| User authentication | Not implemented | Planned (see Future Enhancements) |
+| Functionality | Description |
+|---|---|
+| File upload | Files chosen in the dashboard are uploaded to S3 under the `cloudvault/` prefix |
+| File storage | Objects are stored in a private S3 bucket with Block Public Access on and SSE-S3 encryption |
+| File listing | The dashboard lists current files with name, last-modified time and size |
+| File download | Files are downloaded through the Flask backend |
+| File deletion | Delete removes the file from the current list; S3 adds a delete marker |
+| File versioning | Uploading the same name creates a new S3 version; the version history is shown in the app |
+| Backup and recovery | Deleted files and earlier versions are restored from the dashboard using S3 versions |
+| Health check | `/api/health` reports S3 status and versioning status |
+| Access management | IAM policy limited to one bucket, used through the CLI profile `cloudvault` |
+| Cloud server | EC2 instance `CloudVault-Server` launched in the default VPC; Ubuntu updated and Python, pip, venv, Git and Nginx installed |
 
 ## 9. Project Folder Structure
 
@@ -116,7 +110,7 @@ Files in this repository:
 
 ## 10. Prerequisites
 
-- Python 3 (tested with Python 3.15 on Windows and Python 3.14 on Ubuntu)
+- Python 3 (Python 3.15 on Windows; Python 3.14 on the Ubuntu EC2 server)
 - Visual Studio Code
 - An AWS account
 - AWS CLI v2
@@ -176,8 +170,7 @@ Create a customer-managed policy named `CloudVaultS3Access` (replace the bucket 
 }
 ```
 
-- **Local development:** create an IAM user, attach the policy and create an access key for the CLI.
-- **EC2:** create an IAM role for EC2, attach the same policy and attach the role to the instance.
+Create an IAM user, attach the policy and create an access key for the CLI.
 
 ### 11.6 Configure AWS credentials securely
 
@@ -245,16 +238,16 @@ Expected: `Ran 12 tests ... OK`. The tests use a mocked S3 client and do not tou
 | Service | Purpose in CloudVault | Configuration used |
 |---|---|---|
 | Amazon S3 | File storage, versioning and recovery | General purpose bucket in `ap-southeast-2`; Block all public access On; Versioning Enabled; SSE-S3 encryption; object prefix `cloudvault/` |
-| AWS IAM | Controls access to S3 | Customer-managed policy `CloudVaultS3Access` limited to one bucket; CLI profile `cloudvault` for local use; role `CloudVault-EC2-Role` for EC2 |
+| AWS IAM | Controls access to S3 | Customer-managed policy `CloudVaultS3Access` limited to one bucket; CLI profile `cloudvault` |
 | Amazon VPC | Network for EC2 | Default VPC `172.31.0.0/16`, public subnet in `ap-southeast-2a`, route `0.0.0.0/0` to the internet gateway |
 | Amazon EC2 | Hosts the application | `CloudVault-Server`, Ubuntu Server 26.04 LTS, t3.micro, 8 GiB gp3, public IPv4 auto-assigned |
-| Security group | Firewall for EC2 | `CloudVault-SG`: SSH 22 and HTTP 80; port 5000 only from the developer's IP during testing |
+| Security group | Firewall for EC2 | `CloudVault-SG`: SSH 22 and HTTP 80 from anywhere; port 5000 only from the developer's IP |
 
 > Never commit or share AWS access keys, secret keys, passwords or `.pem` private keys. If a key is exposed, deactivate and delete it in IAM and create a new one.
 
-## 14. Current Project Phase and Status
+## 14. Completed Work
 
-| Component | Current Status | Description |
+| Component | Status | Description |
 |---|---|---|
 | Frontend dashboard | Completed | Upload, list, download, delete, version history and restore UI |
 | Flask backend | Completed | S3 operations through Boto3 and a health endpoint |
@@ -264,22 +257,8 @@ Expected: `Ran 12 tests ... OK`. The tests use a mocked S3 client and do not tou
 | Unit tests | Completed | 12 tests pass with mocked S3 |
 | Code on GitHub | Completed | Application code pushed without credentials |
 | VPC and EC2 instance | Completed | Default VPC, public subnet, security group; instance running with 3/3 status checks |
-| EC2 deployment (Gunicorn, Nginx, systemd) | In progress | Packages installed; IAM role, Gunicorn, Nginx and systemd service being configured |
-| Public access through the EC2 IP | Pending | Depends on the deployment step |
-| Terraform | Planned | Not implemented yet |
-| CloudWatch monitoring | Planned | Not implemented yet |
-| CloudTrail logging | Planned | Not implemented yet |
-| User authentication | Planned | Not implemented yet |
+| EC2 server preparation | Completed | Connected with EC2 Instance Connect; Ubuntu updated; Python, pip, venv, Git and Nginx installed |
 
-## 15. Future Enhancements
-
-- **User authentication** – login so that each user only sees their own files.
-- **Improved file sharing** – time-limited S3 pre-signed URLs for sharing files.
-- **Automated backup scheduling** – S3 lifecycle rules and scheduled or cross-Region backups.
-- **Advanced monitoring** – Amazon CloudWatch metrics and alarms, and AWS CloudTrail logging.
-- **Infrastructure automation** – define S3, IAM, VPC and EC2 with Terraform.
-- **HTTPS** – a domain name with a TLS certificate on Nginx.
-
-## 16. Conclusion
+## 15. Conclusion
 
 CloudVault shows how Amazon S3 can replace limited local storage with durable, centrally managed cloud storage. Enabling S3 versioning turned simple storage into a backup and recovery system: overwritten and deleted files can be restored from their earlier versions. Building the project gave practical experience with Flask and Boto3, least-privilege IAM policies, VPC networking and EC2. It also taught the habits of testing the AWS identity and bucket access separately before running the application, and of keeping credentials out of code and screenshots.

@@ -12,7 +12,26 @@
   <script src="/script.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <section class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <a class="brand login-brand" href="/" aria-label="CloudVault home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>cloud<span class="brand-light">vault</span></span>
+      </a>
+      <p class="eyebrow">PRIVATE FILE STORAGE</p>
+      <h1>Welcome to CloudVault</h1>
+      <p class="login-copy">Sign in to access files shared with your account.</p>
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" autocomplete="username" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <button class="button button-primary login-submit" type="submit">Sign in</button>
+      <p class="login-footnote">Accounts are created by your CloudVault administrator.</p>
+    </form>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="#overview" aria-label="CloudVault home">
         <span class="brand-mark" aria-hidden="true">C</span>
@@ -24,7 +43,8 @@
         <a class="nav-link is-active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
         <a class="nav-link" href="#my-files"><span class="nav-icon" aria-hidden="true">▤</span>My Files</a>
         <a class="nav-link" href="#recent-files"><span class="nav-icon" aria-hidden="true">◷</span>Recent</a>
-        <a class="nav-link" href="#upload"><span class="nav-icon" aria-hidden="true">↑</span>Upload</a>
+        <a class="nav-link" id="upload-link" href="#upload"><span class="nav-icon" aria-hidden="true">↑</span>Upload</a>
+        <a class="nav-link" id="admin-access-link" href="#access-management" hidden><span class="nav-icon" aria-hidden="true">♙</span>User Access Management</a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -35,9 +55,9 @@
           <p>Sample workspace usage</p>
         </div>
         <div class="profile-row">
-          <div class="avatar" aria-hidden="true">MRC</div>
-          <div class="profile-copy"><strong>Monisha Raghini Chelle</strong><span>Personal workspace</span></div>
-          <span class="profile-menu" aria-hidden="true">···</span>
+          <div class="avatar" id="sidebar-avatar" aria-hidden="true">CV</div>
+          <div class="profile-copy"><strong id="sidebar-username">CloudVault user</strong><span id="sidebar-role">Member</span></div>
+          <button class="profile-menu" id="logout-button" type="button" aria-label="Log out">↪</button>
         </div>
       </div>
     </aside>
@@ -50,14 +70,15 @@
           <input id="search-input" type="search" placeholder="Search files..." aria-label="Search files">
           <kbd>⌘ K</kbd>
         </label>
-        <button class="top-avatar" type="button" aria-label="Monisha Raghini Chelle account">MRC</button>
+        <span class="current-user" id="current-user"></span>
+        <button class="top-avatar" id="top-avatar" type="button" aria-label="Current user">CV</button>
       </header>
 
       <div class="page-content">
         <section class="welcome-row" aria-labelledby="page-title">
           <div>
             <p class="eyebrow">SATURDAY, DECEMBER 5, 2026</p>
-            <h1 id="page-title">Good morning, Monisha Raghini Chelle <span aria-hidden="true">✳</span></h1>
+            <h1 id="page-title">Welcome, <span id="welcome-name">CloudVault user</span> <span class="welcome-sparkle" aria-hidden="true">✳</span></h1>
             <p class="welcome-subtitle">Here’s what’s happening with your files today.</p>
           </div>
           <a class="button button-primary" href="#upload"><span aria-hidden="true">↑</span> Upload files</a>
@@ -125,6 +146,34 @@
             </table>
             <div class="empty-state" id="empty-state" hidden>No matching files. Try another search or filter.</div>
           </div>
+        </section>
+
+        <section class="access-management" id="access-management" aria-labelledby="access-title" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">ADMINISTRATION</p><h2 id="access-title">User Access Management</h2></div>
+          </div>
+          <p class="access-intro">Share each file only with the members who should be able to access it.</p>
+          <div class="access-forms">
+            <form id="share-form" class="access-form">
+              <h3>Share a file</h3>
+              <label for="share-file">File</label>
+              <select id="share-file" required></select>
+              <label for="share-member">Member</label>
+              <select id="share-member" required></select>
+              <button class="button button-primary" type="submit">Share File</button>
+            </form>
+            <form id="member-form" class="access-form">
+              <h3>Register a member</h3>
+              <label for="new-member-username">Username</label>
+              <input id="new-member-username" name="username" autocomplete="off" minlength="3" maxlength="80" required>
+              <label for="new-member-password">Temporary password</label>
+              <input id="new-member-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+              <small>Use at least 12 characters. Share the password securely with the member.</small>
+              <button class="button button-dark" type="submit">Create member</button>
+            </form>
+          </div>
+          <h3 class="access-list-title">Current file permissions</h3>
+          <div class="permissions-list" id="permissions-list"><p class="empty-state">Loading access settings...</p></div>
         </section>
 
         <section class="recent-section" id="recent-files" aria-labelledby="recent-title">

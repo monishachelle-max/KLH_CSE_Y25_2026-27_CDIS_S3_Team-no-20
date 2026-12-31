@@ -386,7 +386,7 @@ h1 {
   font-weight: 700;
 }
 
-h1 span {
+h1 .welcome-sparkle {
   color: #edb568;
   font-family: var(--font-body);
   font-size: 18px;
@@ -1340,5 +1340,255 @@ h1 span {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.login-screen {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+  background: radial-gradient(circle at 85% 15%, #e8ebff 0, transparent 30%), var(--canvas);
+}
+
+.login-card {
+  display: grid;
+  width: min(420px, 100%);
+  gap: 11px;
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 18px 55px #19223812;
+}
+
+.login-brand {
+  margin-bottom: 19px;
+  padding: 0;
+}
+
+.login-card .eyebrow {
+  margin-bottom: 0;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.login-copy,
+.login-footnote {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.login-card label,
+.access-form label {
+  color: #59647a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.login-card input,
+.access-form input,
+.access-form select {
+  min-height: 39px;
+  padding: 0 10px;
+  border: 1px solid #e2e7f0;
+  border-radius: 6px;
+  outline-color: #8198e3;
+  color: var(--ink);
+  background: #fff;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.login-error {
+  margin: 0;
+  color: #b44848;
+  font-size: 12px;
+}
+
+.login-footnote {
+  margin: 5px 0 0;
+  text-align: center;
+}
+
+.current-user {
+  margin-left: auto;
+  color: #687287;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-menu {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.access-management {
+  margin-top: 34px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+}
+
+.access-intro {
+  margin: 9px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.access-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.access-form {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcff;
+}
+
+.access-form h3,
+.access-list-title {
+  margin: 0 0 3px;
+  color: #3d465c;
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.access-form small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.access-form button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.access-form button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.access-list-title {
+  margin: 23px 0 10px;
+}
+
+.permissions-list {
+  display: grid;
+  gap: 7px;
+}
+
+.permission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.permission-file {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.permission-file strong {
+  overflow-wrap: anywhere;
+  color: #3d465c;
+  font-size: 11px;
+}
+
+.permission-file span,
+.no-access {
+  color: #929aab;
+  font-size: 10px;
+}
+
+.permission-members,
+.permission-member {
+  display: flex;
+  align-items: center;
+}
+
+.permission-members {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.permission-member {
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  color: #52699f;
+  background: #edf1ff;
+  font-size: 10px;
+}
+
+.permission-member button {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #6176ae;
+  background: transparent;
+  cursor: pointer;
+}
+
+.permission-member button:hover {
+  color: #a33;
+  background: #fff;
+}
+
+.version-actions {
+  display: flex !important;
+  grid-auto-flow: column;
+  gap: 6px !important;
+}
+
+@media (max-width: 700px) {
+  .access-management {
+    padding: 14px;
+  }
+
+  .access-forms {
+    grid-template-columns: 1fr;
+  }
+
+  .permission-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .permission-members {
+    justify-content: flex-start;
+  }
+
+  .current-user {
+    display: none;
   }
 }
